@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Your Download Is Ready</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0b0b0f;
+    --surface: #13131a;
+    --border: #1e1e2a;
+    --text: #e8e6e1;
+    --text-dim: #7a7880;
+    --accent: #34d399;
+    --accent-glow: rgba(52, 211, 153, 0.15);
+    --gold: #c9a84c;
+  }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Atmospheric grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* Subtle radial glow behind card */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    max-width: 520px;
+    padding: 0 24px;
+  }
+
+  /* Top status badge */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(52, 211, 153, 0.08);
+    border: 1px solid rgba(52, 211, 153, 0.2);
+    border-radius: 100px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.02em;
+    margin-bottom: 32px;
+    animation: fadeSlideIn 0.6s ease both;
+  }
+
+  .badge::before {
+    content: '';
+    width: 7px;
+    height: 7px;
+    background: var(--accent);
+    border-radius: 50%;
+    box-shadow: 0 0 8px var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .heading {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(32px, 6vw, 44px);
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+    animation: fadeSlideIn 0.6s ease 0.1s both;
+  }
+
+  .subtext {
+    font-size: 15px;
+    color: var(--text-dim);
+    line-height: 1.6;
+    margin-bottom: 40px;
+    animation: fadeSlideIn 0.6s ease 0.2s both;
+  }
+
+  /* Product card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 28px;
+    margin-bottom: 28px;
+    animation: fadeSlideIn 0.6s ease 0.3s both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(52, 211, 153, 0.3), transparent);
+  }
+
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    line-height: 1.35;
+    margin-bottom: 16px;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 20px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .card-meta span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .card-meta .dot {
+    width: 4px;
+    height: 4px;
+    background: var(--border);
+    border-radius: 50%;
+  }
+
+  /* Download button */
+  .download-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    width: 100%;
+    padding: 18px 32px;
+    background: var(--accent);
+    color: #0b0b0f;
+    font-family: 'Instrument Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.25s ease;
+    box-shadow: 0 0 0 0 var(--accent-glow), 0 4px 20px rgba(52, 211, 153, 0.2);
+    animation: fadeSlideIn 0.6s ease 0.4s both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .download-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 0 0 4px var(--accent-glow), 0 8px 32px rgba(52, 211, 153, 0.3);
+  }
+
+  .download-btn:active {
+    transform: translateY(0);
+  }
+
+  .download-btn svg {
+    width: 20px;
+    height: 20px;
+    transition: transform 0.25s ease;
+  }
+
+  .download-btn:hover svg {
+    transform: translateY(2px);
+  }
+
+  /* Shimmer effect on button */
+  .download-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    animation: shimmer 3s ease-in-out infinite;
+  }
+
+  .note {
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    margin-top: 16px;
+    animation: fadeSlideIn 0.6s ease 0.5s both;
+  }
+
+  /* Footer */
+  .footer {
+    position: relative;
+    z-index: 2;
+    margin-top: 64px;
+    padding: 20px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    animation: fadeSlideIn 0.6s ease 0.6s both;
+  }
+
+  .footer a {
+    color: var(--text);
+    text-decoration: none;
+    border-bottom: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+
+  .footer a:hover {
+    border-color: var(--accent);
+  }
+
+  /* Decorative corner marks */
+  .corner {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    border-color: var(--border);
+    border-style: solid;
+    opacity: 0.4;
+    z-index: 2;
+  }
+  .corner.tl { top: 24px; left: 24px; border-width: 1px 0 0 1px; }
+  .corner.tr { top: 24px; right: 24px; border-width: 1px 1px 0 0; }
+  .corner.bl { bottom: 24px; left: 24px; border-width: 0 0 1px 1px; }
+  .corner.br { bottom: 24px; right: 24px; border-width: 0 1px 1px 0; }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  @keyframes shimmer {
+    0% { left: -100%; }
+    50%, 100% { left: 100%; }
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 22px; }
+    .corner { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="corner tl"></div>
+<div class="corner tr"></div>
+<div class="corner bl"></div>
+<div class="corner br"></div>
+
+<div class="container">
+  <div class="badge">Payment confirmed</div>
+
+  <h1 class="heading">Thank you for<br>your purchase.</h1>
+  <p class="subtext">Your PDF is ready — click below to download it instantly.</p>
+
+  <div class="card">
+    <div class="card-label">Your product</div>
+    <div class="card-title">50 AI Prompts That Replace $500/mo in Software</div>
+    <div class="card-meta">
+      <span>PDF Guide</span>
+      <span class="dot"></span>
+      <span>54 Pages</span>
+      <span class="dot"></span>
+      <span>2026 Edition</span>
+    </div>
+  </div>
+
+  <a href="https://drive.google.com/drive/folders/1M97MtwuucrvvuAaWD8e3NNGPl3I_BuMk?usp=sharing" class="download-btn" target="_blank" rel="noopener">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Download Your Prompts
+  </a>
+
+  <p class="note">Instant access — no account required</p>
+</div>
+
+<div class="footer">
+  Questions? DM us on Reddit: <a href="https://reddit.com/u/buildwithprompts">u/buildwithprompts</a>
+</div>
+
+</body>
+</html>
